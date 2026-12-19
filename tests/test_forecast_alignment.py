@@ -150,3 +150,40 @@ class HorizonProtocolTests(unittest.TestCase):
         from research_config import LEGACY_HORIZONS_MIN
 
         self.assertEqual(tuple(LEGACY_HORIZONS_MIN), (15, 30, 60, 90, 120))
+
+
+class ScriptImportSafetyTests(unittest.TestCase):
+    """
+    Importing an analysis script must not run it.
+
+    experiments/benchmark_all.py previously executed at import time and
+    rewrote output/benchmark/*.csv, so a stray import silently replaced saved
+    results with an empty run.
+    """
+
+    SCRIPTS_THAT_WRITE = (
+        "experiments/benchmark_all.py",
+    )
+
+    def test_result_writing_scripts_are_guarded(self):
+        for name in self.SCRIPTS_THAT_WRITE:
+            path = ROOT / name
+            if not path.exists():
+                continue
+            with self.subTest(script=name):
+                source = path.read_text(encoding="utf-8")
+                self.assertIn('if __name__ == "__main__":', source)
+                self.assertIn("def main()", source)
+
+    def test_importing_the_benchmark_does_not_touch_saved_results(self):
+        import hashlib
+        import importlib
+
+        results = ROOT / "output" / "benchmark" / "patientwise.csv"
+        if not results.exists():
+            self.skipTest("no saved benchmark results in this checkout")
+
+        before = hashlib.sha256(results.read_bytes()).hexdigest()
+        importlib.import_module("experiments.benchmark_all")
+        after = hashlib.sha256(results.read_bytes()).hexdigest()
+        self.assertEqual(before, after, "importing the module modified results")
