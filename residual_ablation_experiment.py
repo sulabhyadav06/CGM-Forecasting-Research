@@ -12,6 +12,7 @@ import torch
 from torch import nn
 from torch.utils.data import Dataset, DataLoader
 
+from research_config import HORIZONS_MIN
 from hybrid_models_direct_residual import (
     TCNBranch,
     GRUBranch,
@@ -56,7 +57,7 @@ def parse_args():
     p.add_argument("--data-root", required=True)
     p.add_argument("--patient", required=True)
     p.add_argument("--lookback", type=int, default=120)
-    p.add_argument("--horizons", type=int, nargs="+", default=[15, 30, 60, 90, 120])
+    p.add_argument("--horizons", type=int, nargs="+", default=list(HORIZONS_MIN))
     p.add_argument("--d-model", type=int, default=56)
     p.add_argument("--gru-hidden", type=int, default=56)
     p.add_argument("--gru-layers", type=int, default=2)

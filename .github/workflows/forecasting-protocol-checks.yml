@@ -35,4 +35,7 @@ jobs:
         run: python -m compileall -q .
 
       - name: Run protocol regression tests
-        run: python -m unittest discover -s tests -v
+        # pytest, not `unittest discover`: most tests in tests/ are plain
+        # pytest functions, which unittest does not collect. Before this
+        # change CI silently ran 6 of the tests instead of all of them.
+        run: python -m pytest tests -v

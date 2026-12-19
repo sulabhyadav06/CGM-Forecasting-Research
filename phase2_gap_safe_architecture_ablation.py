@@ -27,6 +27,7 @@ from torch.utils.data import Dataset, DataLoader
 from phase2_sequence_utils import build_sequences
 from hybrid_ablation_experiments import AblationModel
 from hybrid_models import TCNBranch, TransformerBranch
+from research_config import HORIZONS_MIN
 
 FEATURES = {
     "ohio2018": [
@@ -169,7 +170,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--data-root",type=Path,default=Path("data/phase2"))
     ap.add_argument("--lookback",type=int,default=120)
-    ap.add_argument("--horizons",type=int,nargs="+",default=[15,30,60,90,120])
+    ap.add_argument("--horizons",type=int,nargs="+",default=list(HORIZONS_MIN))
     ap.add_argument("--epochs",type=int,default=15); ap.add_argument("--patience",type=int,default=3)
     ap.add_argument("--batch-size",type=int,default=128); ap.add_argument("--hidden",type=int,default=64)
     ap.add_argument("--layers",type=int,default=2); ap.add_argument("--dropout",type=float,default=.1)

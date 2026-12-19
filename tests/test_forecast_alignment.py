@@ -42,7 +42,10 @@ class ForecastAlignmentTests(unittest.TestCase):
             with self.subTest(patient=patient):
                 self.assertIn(f'"{patient}"', source)
         self.assertIn('"--horizons"', source)
-        self.assertIn('default=[15, 30, 60]', source)
+        # The horizon default now comes from research_config, so that every
+        # runner shares one list and 45 minutes cannot be missing from some
+        # of them. Assert the resulting VALUE, not the source text.
+        self.assertIn('default=list(HORIZONS_MIN)', source)
         self.assertIn('"hybrid_experiments.py"', source)
         self.assertIn('"hybrid_ablation_experiments.py"', source)
 
@@ -66,3 +69,84 @@ class ForecastAlignmentTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HorizonProtocolTests(unittest.TestCase):
+    """The research plan specifies 15, 30, 45, 60, 90 and 120 minutes."""
+
+    REQUIRED = (15, 30, 45, 60, 90, 120)
+
+    def test_canonical_horizons_match_the_research_plan(self):
+        from research_config import HORIZONS_MIN
+
+        self.assertEqual(tuple(HORIZONS_MIN), self.REQUIRED)
+
+    def test_horizon_steps_are_exact_on_both_sampling_grids(self):
+        from research_config import (
+            OHIO_STEP_MIN,
+            SHANGHAI_STEP_MIN,
+            horizon_steps,
+        )
+
+        self.assertEqual(horizon_steps(OHIO_STEP_MIN), [3, 6, 9, 12, 18, 24])
+        self.assertEqual(horizon_steps(SHANGHAI_STEP_MIN), [1, 2, 3, 4, 6, 8])
+
+    def test_non_multiple_horizon_is_rejected(self):
+        from research_config import horizon_steps
+
+        # Silently truncating 20 // 15 would shift every target by 5 minutes.
+        with self.assertRaises(ValueError):
+            horizon_steps(15, [20])
+
+    def test_every_runner_default_includes_forty_five_minutes(self):
+        import re
+
+        runners = [
+            "hybrid_experiments.py",
+            "hybrid_ablation_experiments.py",
+            "baseline_experiments.py",
+            "phase2_feature_ablation.py",
+            "residual_ablation_experiment.py",
+            "parameter_matched_ablation.py",
+            "parameter_matched_ablation_v3.py",
+            "parameter_matched_ablation_v4.py",
+            "capacity_controlled_architecture_sweep.py",
+            "phase2_gap_safe_architecture_ablation.py",
+            "matched_gru_joint_validation.py",
+            "run_phase2_hybrid_all_patients.py",
+        ]
+        for name in runners:
+            path = ROOT / name
+            if not path.exists():
+                continue
+            with self.subTest(script=name):
+                source = path.read_text(encoding="utf-8")
+                self.assertIn("HORIZONS_MIN", source)
+                # No runner may still carry a hard-coded five-horizon list.
+                self.assertIsNone(
+                    re.search(r"15,\s*30,\s*60,\s*90,\s*120", source),
+                    f"{name} still hard-codes the old horizon list",
+                )
+
+    def test_model_defaults_expose_six_horizons(self):
+        from hybrid_models import HybridTCNGRUTransformer
+        from hybrid_models_v2 import HorizonAwareResidualHybrid
+        from phase2_hybrid_model import PersonalizedHybridTCNGRUTransformer
+
+        import inspect
+
+        for model in (
+            HybridTCNGRUTransformer,
+            HorizonAwareResidualHybrid,
+            PersonalizedHybridTCNGRUTransformer,
+        ):
+            with self.subTest(model=model.__name__):
+                default = inspect.signature(
+                    model.__init__
+                ).parameters["horizons"].default
+                self.assertEqual(tuple(default), self.REQUIRED)
+
+    def test_legacy_horizons_remain_available_for_old_checkpoints(self):
+        from research_config import LEGACY_HORIZONS_MIN
+
+        self.assertEqual(tuple(LEGACY_HORIZONS_MIN), (15, 30, 60, 90, 120))

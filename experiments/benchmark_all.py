@@ -12,10 +12,11 @@ import pandas as pd
 from scipy.stats import wilcoxon
 from experiments.crnn.clinical_metrics import clarke_error_grid_zones
 from experiments.crnn.time_lag_metrics import evaluate as lag_evaluate
+from research_config import HORIZONS_MIN
 
 PATIENTS = ["540","544","552","559","563","567","570","575","584","588","591","596"]
 SIX = {"559","563","570","575","588","591"}
-HORIZONS = (15, 30, 60, 90, 120)
+HORIZONS = HORIZONS_MIN
 PRIMARY = Path("output/crnn_v2_bs128_norm")
 ABLATION = Path("output/crnn_initial_bs256_backup")
 BENCH = {"GRU": "gru", "LSTM": "lstm", "TCN": "tcn", "Transformer": "transformer", "BiLSTM": "bilstm"}

@@ -12,6 +12,7 @@ import torch
 from torch import nn
 from torch.utils.data import Dataset, DataLoader
 
+from research_config import HORIZONS_MIN
 from hybrid_models import (
     TCNBranch,
     GRUBranch,
@@ -112,7 +113,7 @@ class AblationModel(nn.Module):
         tcn_levels=3,
         transformer_heads=2,
         transformer_layers=1,
-        horizons=(15, 30, 60, 90, 120),
+        horizons=HORIZONS_MIN,
         dropout=0.1,
         max_len=24,
     ):
@@ -289,7 +290,7 @@ def parse_args():
         "--horizons",
         type=int,
         nargs="+",
-        default=[15, 30, 60, 90, 120],
+        default=list(HORIZONS_MIN),
     )
 
     p.add_argument(

@@ -43,6 +43,7 @@ import torch.nn.functional as F
 from torch.utils.data import Dataset, DataLoader
 
 from phase2_sequence_utils import build_sequences
+from research_config import HORIZONS_MIN
 
 
 FEATURES = [
@@ -67,7 +68,7 @@ FEATURES = [
 ]
 
 PATIENTS = [559, 563, 570, 575, 588, 591]
-HORIZONS = [15, 30, 60, 90, 120]
+HORIZONS = list(HORIZONS_MIN)
 STEP = 5
 
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 import torch
 from torch import nn
 from hybrid_models import TCNBranch, GRUBranch, TransformerBranch, AdaptiveFusion, MultiHorizonHead
+from research_config import HORIZONS_MIN
 
 class PersonalizedHybridTCNGRUTransformer(nn.Module):
     """
@@ -13,7 +14,7 @@ class PersonalizedHybridTCNGRUTransformer(nn.Module):
     def __init__(self, input_dims, n_patients=12, d_model=64,
                  gru_hidden=96, gru_layers=2, tcn_levels=3,
                  transformer_heads=4, transformer_layers=1,
-                 horizons=(15,30,60,90,120), dropout=0.1,
+                 horizons=HORIZONS_MIN, dropout=0.1,
                  max_len=512):
         super().__init__()
         self.horizons = tuple(horizons)
