@@ -301,6 +301,55 @@ Check the relevant preprocessing and experiment scripts for exact accepted layou
 
 **Never commit restricted patient data or source XML files to GitHub.**
 
+## Phase 3: protocol extensions
+
+Three gaps between the research plan and the code, and the CI issue that hid part
+of the test suite, are closed in `Phase3_Protocol_Extensions.ipynb` (executed, so
+its outputs are real). No experimental results yet: the notebook's results tables
+are placeholders.
+
+**1. The 45-minute horizon.** The plan specifies 15/30/45/60/90/120 minutes, but
+every runner hard-coded 15/30/60/90/120 as a literal, in 17 files. Horizons now
+come from `research_config.py`:
+
+```python
+from research_config import HORIZONS_MIN, horizon_steps
+HORIZONS_MIN                      # (15, 30, 45, 60, 90, 120)
+horizon_steps(step_min=5)         # [3, 6, 9, 12, 18, 24]
+```
+
+`horizon_steps` raises on a horizon that is not an exact multiple of the sampling
+interval, instead of truncating and silently shifting every target.
+
+**Checkpoints trained before this change** have five output heads. Load them by
+passing the old list explicitly; the architecture is otherwise unchanged:
+
+```python
+from research_config import LEGACY_HORIZONS_MIN
+model = HorizonAwareResidualHybrid(input_dim=F, horizons=LEGACY_HORIZONS_MIN)
+```
+
+**2. TFT baseline** (`tft_model.py`). `multimodel_architecture_compare.py` deferred
+TFT because it needs known-future covariate handling; this supplies it. The time of
+day at each target time is obtained by exact rotation of the circadian (sin, cos)
+pair at the prediction time. No future glucose, insulin, meal or activity value is
+used. TFT is the closest published competitor to the adaptive hybrid, so it is the
+baseline a reviewer is most likely to ask for.
+
+**3. Clinically informed loss** (`clinical_losses.py`). Kovatchev-risk weighting of
+the *reference* value, so errors near hypo- and hyperglycaemia cost more, plus a
+trajectory-shape term that penalises errors in the predicted rate of change, which
+is what produces prediction lag. Five named configurations in `ABLATION_CONFIGS`,
+including `plain_mse` as the control.
+
+**4. CI test collection.** The workflow ran `python -m unittest discover`, which
+collects only `TestCase` classes; most tests here are pytest functions, so CI was
+running 6 of them. Switched to pytest: 81 tests now run.
+
+`experiments/benchmark_all.py` also executed at import time and rewrote
+`output/benchmark/*.csv`; its body is now behind a `__main__` guard, with a test
+that imports it and checks the saved results are byte-identical afterwards.
+
 ## Run protocol tests
 
 ```bash
