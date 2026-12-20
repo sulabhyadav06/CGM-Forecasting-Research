@@ -25,6 +25,7 @@ import pandas as pd
 import torch
 
 # Import the tested implementation/functions from the existing ablation runner.
+from research_config import HORIZONS_MIN
 from residual_ablation_experiment import (
     VARIANTS,
     set_seed,
@@ -95,7 +96,7 @@ def parse_args():
         "--horizons",
         type=int,
         nargs="+",
-        default=[15, 30, 60, 90, 120],
+        default=list(HORIZONS_MIN),
     )
     p.add_argument("--dropout", type=float, default=0.1)
     p.add_argument("--batch-size", type=int, default=128)

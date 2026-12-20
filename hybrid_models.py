@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 import torch
 from torch import nn
+from research_config import HORIZONS_MIN
 
 
 # ============================================================
@@ -406,7 +407,7 @@ class MultiHorizonHead(nn.Module):
     def __init__(
         self,
         d_model: int = 56,
-        horizons=(15, 30, 60, 90, 120),
+        horizons=HORIZONS_MIN,
         dropout: float = 0.1,
     ):
         super().__init__()
@@ -482,7 +483,7 @@ class HybridTCNGRUTransformer(nn.Module):
         tcn_levels: int = 3,
         transformer_heads: int = 2,
         transformer_layers: int = 1,
-        horizons=(15, 30, 60, 90, 120),
+        horizons=HORIZONS_MIN,
         dropout: float = 0.1,
         max_len: int = 512,
     ):

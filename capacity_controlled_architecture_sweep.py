@@ -36,6 +36,7 @@ import os
 import pandas as pd
 import torch
 
+from research_config import HORIZONS_MIN
 from residual_ablation_experiment import (
     VARIANTS,
     set_seed,
@@ -84,7 +85,7 @@ def parse_args():
         "--horizons",
         type=int,
         nargs="+",
-        default=[15, 30, 60, 90, 120],
+        default=list(HORIZONS_MIN),
     )
     p.add_argument("--batch-size", type=int, default=128)
     p.add_argument("--epochs", type=int, default=15)

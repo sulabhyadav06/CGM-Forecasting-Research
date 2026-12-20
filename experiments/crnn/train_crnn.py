@@ -19,6 +19,7 @@ from torch.utils.data import DataLoader, TensorDataset
 from experiments.crnn.crnn import CRNN
 from experiments.crnn.baselines import build_model
 from experiments.crnn.crnn_data import load_split, build_sequences
+from research_config import HORIZONS_MIN
 
 PATIENTS = [
     "540", "544", "552", "559", "563", "567",
@@ -340,7 +341,7 @@ def train_patient(patient, horizon, args, device):
 def main():
     global OUTPUT_ROOT
     parser = argparse.ArgumentParser()
-    parser.add_argument("--horizon", type=int, default=30, choices=[15, 30, 60, 90, 120])
+    parser.add_argument("--horizon", type=int, default=30, choices=list(HORIZONS_MIN))
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--patience", type=int, default=7)
     parser.add_argument("--batch-size", type=int, default=256)

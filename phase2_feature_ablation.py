@@ -27,11 +27,12 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from phase2_sequence_utils import build_sequences
+from research_config import HORIZONS_MIN
 
 
 PATIENTS_2018 = [559, 563, 570, 575, 588, 591]
 PATIENTS_2020 = [540, 544, 552, 567, 584, 596]
-HORIZONS = [15, 30, 60, 90, 120]
+HORIZONS = list(HORIZONS_MIN)
 LOOKBACK = 120
 STEP_MIN = 5
 

@@ -33,3 +33,14 @@ reports/glunet_*
 *.backup
 cgm_one_pass_audit*.txt
 notebooks/
+
+# --- virtual environments and editor cruft ---
+.venv/
+venv/
+env/
+ENV/
+.conda/
+.python-version
+.ipynb_checkpoints/
+.DS_Store
+.idea/

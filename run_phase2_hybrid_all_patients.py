@@ -14,6 +14,7 @@ import argparse
 import subprocess
 import sys
 from pathlib import Path
+from research_config import HORIZONS_MIN
 
 DEFAULT_PATIENTS = (
     "540", "544", "552", "567", "584", "596",
@@ -26,7 +27,7 @@ def parse_args():
     parser.add_argument("--data-root", default="data")
     parser.add_argument("--output-root", default="output/phase2_hybrid_corrected")
     parser.add_argument("--patients", nargs="+", default=list(DEFAULT_PATIENTS))
-    parser.add_argument("--horizons", type=int, nargs="+", default=[15, 30, 60])
+    parser.add_argument("--horizons", type=int, nargs="+", default=list(HORIZONS_MIN))
     parser.add_argument("--lookback", type=int, default=120)
     parser.add_argument("--epochs", type=int, default=15)
     parser.add_argument("--batch-size", type=int, default=128)

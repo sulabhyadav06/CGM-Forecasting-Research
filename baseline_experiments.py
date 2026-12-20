@@ -36,6 +36,7 @@ import pandas as pd
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
+from research_config import HORIZONS_MIN
 
 
 COHORT_FEATURES = {
@@ -471,7 +472,7 @@ def main():
     ap.add_argument("--patient", type=str, default=None,
                     help="One patient. Omit to run every patient in train/*.csv.")
     ap.add_argument("--lookbacks", type=int, nargs="+", default=[60])
-    ap.add_argument("--horizons", type=int, nargs="+", default=[15, 30, 60, 90, 120])
+    ap.add_argument("--horizons", type=int, nargs="+", default=list(HORIZONS_MIN))
     ap.add_argument("--sampling", type=int, default=5)
     ap.add_argument("--hidden", type=int, default=64)
     ap.add_argument("--layers", type=int, default=2)

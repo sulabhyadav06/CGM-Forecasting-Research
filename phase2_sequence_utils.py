@@ -109,9 +109,9 @@ def build_sequences(
         Future offsets in samples.
 
         Example:
-            [3, 6, 12, 18, 24]
+            [3, 6, 9, 12, 18, 24]
         corresponds to:
-            15, 30, 60, 90, 120 minutes
+            15, 30, 45, 60, 90, 120 minutes
         at 5-minute sampling.
 
     step_min:

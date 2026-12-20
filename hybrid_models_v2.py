@@ -2,6 +2,7 @@ from __future__ import annotations
 import math
 import torch
 from torch import nn
+from research_config import HORIZONS_MIN
 
 class SinusoidalPositionalEncoding(nn.Module):
     def __init__(self, d_model, max_len=512):
@@ -80,7 +81,7 @@ class HorizonAwareResidualFusion(nn.Module):
         return self.norm(fused), gates
 
 class HorizonAwareResidualHybrid(nn.Module):
-    def __init__(self, input_dim, d_model=56, gru_hidden=56, gru_layers=2, tcn_levels=3, transformer_heads=2, transformer_layers=1, horizons=(15,30,60,90,120), dropout=0.1, max_len=512, horizon_embedding_dim=16):
+    def __init__(self, input_dim, d_model=56, gru_hidden=56, gru_layers=2, tcn_levels=3, transformer_heads=2, transformer_layers=1, horizons=HORIZONS_MIN, dropout=0.1, max_len=512, horizon_embedding_dim=16):
         super().__init__()
         self.horizons = tuple(horizons)
         self.embedding = nn.Sequential(nn.Linear(input_dim, d_model), nn.LayerNorm(d_model), nn.GELU())
